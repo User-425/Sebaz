@@ -51,6 +51,9 @@ if (fs.existsSync(eventsPath)) {
 // Graceful shutdown
 const handleShutdown = (signal) => {
   logger.info(`Received ${signal}. Shutting down gracefully...`);
+  if (client.ntfyBridge) {
+    client.ntfyBridge.stop();
+  }
   db.close();
   client.destroy();
   process.exit(0);
