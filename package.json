@@ -15,9 +15,11 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@discordjs/voice": "^0.19.2",
     "better-sqlite3": "^13.0.3",
     "discord.js": "^14.27.0",
-    "dotenv": "^17.4.2"
+    "dotenv": "^17.4.2",
+    "libsodium-wrappers": "^0.7.15"
   },
   "devDependencies": {
     "prettier": "^3.9.6"

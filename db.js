@@ -18,6 +18,13 @@ db.exec(`
     auth_token TEXT DEFAULT '',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   );
+
+  CREATE TABLE IF NOT EXISTS voice_247 (
+    guild_id TEXT PRIMARY KEY,
+    channel_id TEXT NOT NULL,
+    text_channel_id TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  );
 `);
 
 // Prepared statements for better performance and safety
@@ -44,6 +51,23 @@ const stmtGetAllNtfyBridges = db.prepare(
   'SELECT * FROM ntfy_bridges ORDER BY created_at DESC'
 );
 
+const stmtInsertVoice247 = db.prepare(`
+  INSERT INTO voice_247 (guild_id, channel_id, text_channel_id)
+  VALUES (?, ?, ?)
+  ON CONFLICT(guild_id) DO UPDATE SET
+    channel_id = excluded.channel_id,
+    text_channel_id = excluded.text_channel_id;
+`);
+const stmtDeleteVoice247 = db.prepare(
+  'DELETE FROM voice_247 WHERE guild_id = ?'
+);
+const stmtGetVoice247 = db.prepare(
+  'SELECT * FROM voice_247 WHERE guild_id = ?'
+);
+const stmtGetAllVoice247 = db.prepare(
+  'SELECT * FROM voice_247 ORDER BY created_at DESC'
+);
+
 module.exports = {
   db,
   addUser: (id) => stmtInsertUser.run(id),
@@ -57,6 +81,11 @@ module.exports = {
   removeNtfyBridge: (topic) => stmtDeleteNtfyBridge.run(topic),
   getNtfyBridge: (topic) => stmtGetNtfyBridge.get(topic),
   getAllNtfyBridges: () => stmtGetAllNtfyBridges.all(),
+  addVoice247: (guildId, channelId, textChannelId = null) =>
+    stmtInsertVoice247.run(guildId, channelId, textChannelId),
+  removeVoice247: (guildId) => stmtDeleteVoice247.run(guildId),
+  getVoice247: (guildId) => stmtGetVoice247.get(guildId),
+  getAllVoice247: () => stmtGetAllVoice247.all(),
   close: () => {
     logger.info('Closing database connection...');
     db.close();

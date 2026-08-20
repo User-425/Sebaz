@@ -10,6 +10,7 @@ const client = new Client({
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.MessageContent,
+    GatewayIntentBits.GuildVoiceStates,
   ],
 });
 
@@ -51,6 +52,9 @@ if (fs.existsSync(eventsPath)) {
 // Graceful shutdown
 const handleShutdown = (signal) => {
   logger.info(`Received ${signal}. Shutting down gracefully...`);
+  if (client.voice247) {
+    client.voice247.destroyAll();
+  }
   if (client.ntfyBridge) {
     client.ntfyBridge.stop();
   }
